@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字员工办公室 · 小红书代运营团队</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;900&display=swap">
+<style>
+:root{
+  --bg:#f3e7d3;
+  --panel:#fffdf7;
+  --ink:#3b2f24;
+  --muted:#8d7c69;
+  --line:#e8d8c0;
+  --accent:#c2603a;
+  --green:#2f7d5b;
+  --amber:#c0861a;
+  --blue:#4f6f8f;
+  --shadow:0 10px 26px rgba(90,60,25,.10);
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 520px at 12% -8%, #fff6e4 0%, rgba(255,246,228,0) 60%),
+    radial-gradient(900px 520px at 100% 0%, #f7e2c2 0%, rgba(247,226,194,0) 55%),
+    var(--bg);
+  min-height:100vh;
+  padding-bottom:48px;
+}
+button{font-family:inherit;color:inherit}
+
+/* ===== 顶栏 ===== */
+.topbar{
+  max-width:1280px;margin:0 auto;padding:20px 20px 8px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:28px;background:linear-gradient(145deg,#3b2f24,#5d4a36);box-shadow:var(--shadow);flex:0 0 auto;
+}
+.brand h1{
+  font-family:"Noto Serif SC","Songti SC",serif;font-size:22px;margin:0;letter-spacing:.5px;
+}
+.brand p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:8px 14px;min-width:86px;text-align:center;box-shadow:0 4px 12px rgba(90,60,25,.05);
+}
+.stat b{display:block;font-size:20px;line-height:1.15}
+.stat span{font-size:11.5px;color:var(--muted)}
+.stat.hot b{color:var(--accent)}
+
+/* ===== 通用布局 ===== */
+.wrap{max-width:1280px;margin:0 auto;padding:8px 20px 0}
+.sec-title{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px;flex-wrap:wrap}
+.sec-title h2{font-size:16.5px;margin:0;font-family:"Noto Serif SC","Songti SC",serif}
+.sec-title .muted{font-size:12px;color:var(--muted)}
+.badge{
+  background:var(--accent);color:#fff;font-size:12px;font-weight:700;
+  border-radius:999px;padding:1px 9px;line-height:1.6;
+}
+.badge.zero{background:var(--green)}
+
+.pipe-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 6px;box-shadow:var(--shadow)}
+.pipeline{display:flex;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+.step{flex:1 0 118px;position:relative;text-align:center;padding:0 4px;z-index:1}
+.step:not(:first-child)::before{
+  content:"";position:absolute;top:18px;left:-50%;width:100%;height:2px;
+  background:repeating-linear-gradient(90deg,#d8c6ab 0 6px,transparent 6px 10px);z-index:-1;
+}
+.step .dot{
+  width:38px;height:38px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;border:2px solid #cfb999;color:#9c8567;background:#fbf3e4;position:relative;z-index:2;
+  transition:.25s;
+}
+.step .nm{font-size:13px;font-weight:700;line-height:1.3}
+.step .ow{font-size:11px;color:var(--muted);margin-top:2px}
+.step.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.step.done .nm{color:var(--green)}
+.step.doing .dot{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 0 5px rgba(194,96,58,.18);animation:pulse 1.6s infinite}
+.step.doing .nm{color:var(--accent)}
+.step.todo{opacity:.62}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(194,96,58,.16)}50%{box-shadow:0 0 0 9px rgba(194,96,58,.05)}}
+
+.cols{display:grid;grid-template-columns:1.55fr .95fr;gap:18px;margin-top:18px;align-items:start}
+
+/* ===== 办公室 ===== */
+.office{
+  position:relative;border:1px solid var(--line);border-radius:22px;padding:16px;overflow:hidden;
+  background:
+    radial-gradient(420px 220px at 8% 0%, #fff8ea 0%, rgba(255,248,234,0) 70%),
+    linear-gradient(180deg,#faf1de 0%,#f0e1c5 100%);
+  box-shadow:var(--shadow);
+}
+.office::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:
+    repeating-linear-gradient(90deg,rgba(150,110,60,.07) 0 1px,transparent 1px 42px),
+    repeating-linear-gradient(0deg,rgba(150,110,60,.07) 0 1px,transparent 1px 42px);
+}
+.office-deco{position:absolute;font-size:20px;opacity:.85;pointer-events:none;user-select:none}
+.deco-1{right:14px;top:10px}
+.deco-2{left:12px;bottom:8px}
+.deco-3{right:26px;bottom:10px}
+.gm-desk{
+  position:relative;z-index:1;display:flex;align-items:center;gap:12px;
+  background:linear-gradient(135deg,#3b2f24,#584431);color:#fdf3dd;border-radius:16px;
+  padding:12px 14px;margin:0 auto 14px;max-width:560px;cursor:pointer;
+  box-shadow:0 10px 22px rgba(60,40,20,.25);transition:transform .18s;
+}
+.gm-desk:hover{transform:translateY(-2px)}
+.gm-desk .avatar{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35)}
+.gm-info{flex:1;min-width:0}
+.gm-role{font-size:13px;font-weight:800;letter-spacing:.4px}
+.gm-task{font-size:12px;opacity:.88;margin-top:3px;line-height:1.45}
+.gm-tag{
+  font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.16);
+  white-space:nowrap;border:1px solid rgba(255,255,255,.25);
+}
+.desks{
+  position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+}
+.desk{
+  border:1px solid #e3d2b7;background:rgba(255,253,247,.94);border-radius:16px;padding:11px 10px 10px;
+  text-align:left;cursor:pointer;transition:transform .16s,box-shadow .16s,border-color .16s;
+  display:flex;flex-direction:column;gap:7px;box-shadow:0 5px 14px rgba(90,60,25,.06);
+}
+.desk:hover{transform:translateY(-3px);box-shadow:0 12px 22px rgba(90,60,25,.13);border-color:#cbab7b}
+.desk-top{display:flex;align-items:center;gap:8px}
+.avatar{
+  position:relative;width:44px;height:44px;border-radius:50%;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  background:color-mix(in srgb, var(--c, #c2603a) 17%, #fff);
+  border:2px solid color-mix(in srgb, var(--c, #c2603a) 45%, #fff);
+}
+.avatar.bob{animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.avatar .dot{
+  position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;
+  border:2.5px solid #fffdf7;
+}
+.who{min-width:0;line-height:1.25}
+.who b{display:block;font-size:13.5px}
+.who em{display:block;font-style:normal;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusline{font-size:11px;font-weight:700;margin-top:1px}
+.bubble{
+  font-size:11.5px;line-height:1.5;color:#5c4a36;background:#f7eedf;border-radius:10px;
+  padding:6px 8px;min-height:42px;border:1px dashed #dfcdb2;
+}
+.prog{height:5px;border-radius:99px;background:#ecdfca;overflow:hidden}
+.prog i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e2a25f,#c2603a);transition:width .4s}
+.prog.big{height:8px}
+
+/* ===== 侧栏 ===== */
+.side{display:flex;flex-direction:column;gap:18px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.panel .sec-title{margin-bottom:8px}
+.decision-hint{font-size:11.5px;color:var(--muted);margin:-2px 2px 10px}
+
+.dcard{
+  border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;
+  background:#fffdf8;transition:.2s;
+}
+.dcard:last-child{margin-bottom:0}
+.dcard.done{background:#f3f8f2;border-color:#c7dcc9}
+.dhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:10.5px;font-weight:800;background:#f4e3cf;color:#a3512b;border-radius:6px;padding:2px 7px}
+.dcard.done .tag{background:#d9ead8;color:#2f7d5b}
+.from{font-size:11px;color:var(--muted)}
+.picked{margin-left:auto;font-size:11px;font-weight:800;color:var(--green)}
+.dcard h3{font-size:14px;margin:0 0 5px;line-height:1.4}
+.dcard p{font-size:12px;color:#6e5d4a;margin:0 0 9px;line-height:1.55}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts button{
+  text-align:left;border:1px solid #dfcbb0;background:#fffaf0;border-radius:10px;padding:8px 10px;
+  font-size:12.5px;line-height:1.45;cursor:pointer;transition:.15s;
+}
+.opts button:hover{background:#f9e8d0;border-color:#c2603a;transform:translateX(2px)}
+.choice{
+  font-size:12.5px;font-weight:700;color:#2f5d47;background:#e4f0e2;border-radius:10px;padding:8px 10px;line-height:1.5;
+}
+.relink{
+  margin-top:5px;border:none;background:none;color:var(--muted);font-size:11.5px;text-decoration:underline;
+  cursor:pointer;padding:0;
+}
+.unlock-note{
+  display:none;margin-top:10px;padding:10px 12px;border-radius:12px;font-size:12.5px;font-weight:700;line-height:1.5;
+  background:linear-gradient(135deg,#2f7d5b,#1f5c40);color:#f1fbf1;
+}
+.unlock-note.show{display:block}
+
+/* ===== 日志 ===== */
+.logs{max-height:360px;overflow-y:auto;padding-right:2px}
+.logitem{display:flex;gap:8px;padding:8px 0;border-bottom:1px dashed #eadbc4;font-size:12px;line-height:1.5}
+.logitem:last-child{border-bottom:none}
+.logitem .t{flex:0 0 38px;color:var(--muted);font-variant-numeric:tabular-nums}
+.logitem .who{font-weight:800;color:#a3512b;white-space:nowrap}
+.logitem .tx{color:#5e4d3a}
+
+/* ===== 弹窗 ===== */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(48,32,16,.45);display:none;align-items:center;justify-content:center;
+  padding:18px;z-index:50;backdrop-filter:blur(2px);
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  background:var(--panel);border-radius:20px;max-width:460px;width:100%;padding:20px;position:relative;
+  box-shadow:0 24px 60px rgba(30,18,6,.35);max-height:86vh;overflow-y:auto;
+}
+.modal-x{
+  position:absolute;right:12px;top:10px;border:none;background:#f2e6d3;width:30px;height:30px;border-radius:50%;
+  cursor:pointer;font-size:14px;color:#6b5946;
+}
+.mhead{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.avatar.big{width:62px;height:62px;font-size:34px}
+.mhead h3{margin:0;font-size:17px;font-family:"Noto Serif SC","Songti SC",serif}
+.mstat{font-size:12.5px;font-weight:700;margin-top:3px}
+.mblock{margin-top:12px}
+.mblock b{font-size:12px;color:#9a6a43;letter-spacing:.5px}
+.mblock p{margin:4px 0 0;font-size:13px;line-height:1.65;color:#4e3f2e}
+.muted{color:var(--muted);font-size:12px}
+
+/* ===== 响应式 ===== */
+@media (max-width:960px){
+  .cols{grid-template-columns:1fr}
+  .desks{grid-template-columns:repeat(2,1fr)}
+  .brand h1{font-size:18px}
+  .stat{padding:6px 10px;min-width:72px}
+  .stat b{font-size:17px}
+}
+@media (max-width:420px){
+  .desks{grid-template-columns:1fr 1fr;gap:9px}
+  .avatar{width:38px;height:38px;font-size:20px}
+}
+.footnote{max-width:1280px;margin:16px auto 0;padding:0 22px;font-size:11.5px;color:var(--muted);line-height:1.6}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">🏢</div>
+    <div>
+      <h1>数字员工办公室</h1>
+      <p>小红书代运营团队 · 试跑案例：岚屋 LANWU ｜ 2026-12-29</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="statSteps">7/8</b><span>流程进度</span></div>
+    <div class="stat hot"><b id="statPending">4</b><span>待你拍板</span></div>
+    <div class="stat"><b>8</b><span>员工在线</span></div>
+    <div class="stat" id="resetBtn" style="cursor:pointer" title="重置演示"><b style="font-size:15px">↺</b><span>重置演示</span></div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="pipe-wrap">
+    <div class="sec-title"><h2>项目进度</h2><span class="muted">第几步了 · 谁在做 · 做完没有</span></div>
+    <div class="pipeline" id="pipeline"></div>
+  </section>
+
+  <div class="cols">
+
+    <section class="office-col">
+      <div class="sec-title"><h2>办公室</h2><span class="muted">点任意工位，看 ta 在干嘛</span></div>
+      <div class="office" id="office">
+        <span class="office-deco deco-1">🌤️</span>
+        <span class="office-deco deco-2">🪴</span>
+        <span class="office-deco deco-3">☕</span>
+        <div class="gm-desk" id="gmDesk" onclick="openEmp('gm')"></div>
+        <div class="desks" id="desks"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="sec-title"><h2>等你拍板</h2><span class="badge" id="pendingBadge">4</span></div>
+        <div class="decision-hint">点选项即拍板，结果立刻生效，办公室同步变化。</div>
+        <div id="decisionList"></div>
+        <div class="unlock-note" id="unlockNote">✅ 4 项拍板全部完成 · 第 8 步「发布」已启动，客户经理正在整理发布物料。</div>
+      </section>
+
+      <section class="panel">
+        <div class="sec-title"><h2>在干嘛 · 动态</h2><span class="muted">最新在上</span></div>
+        <div class="logs" id="logList"></div>
+      </section>
+    </aside>
+
+  </div>
+</main>
+
+<div class="footnote">说明：试跑案例，客户信息（品牌名、229 元定价、卖点）为占位假设；所有拍板记录保存在你自己的浏览器里，可随时「重置演示」。</div>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-x" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 数据 ===== */
+const STATUS = {
+  busy:{t:'在忙', c:'#c0861a'},
+  wait:{t:'等你拍板', c:'#c2603a'},
+  done:{t:'已完成', c:'#2f7d5b'},
+  idle:{t:'待命', c:'#9a8b78'}
+};
+
+const STEPS = [
+  {n:'01', nm:'客户接入', ow:'客户经理'},
+  {n:'02', nm:'行业情报', ow:'数据分析师'},
+  {n:'03', nm:'定位选题', ow:'策略总监'},
+  {n:'04', nm:'首月排期', ow:'客户经理'},
+  {n:'05', nm:'首篇样稿', ow:'文案·视觉·视频'},
+  {n:'06', nm:'合规审核', ow:'合规审核'},
+  {n:'07', nm:'数据口径', ow:'数据分析师'},
+  {n:'08', nm:'发布', ow:'客户经理'}
+];
+
+const GM = {
+  id:'gm', alias:'豆包', name:'总经理', emoji:'🧑‍💼', color:'#e8b25c',
+  duty:'定目标、拆任务、派活、验收、对老大汇报；出现分歧先主持协商，最多 2 轮，仍无结论上报老大拍板。',
+  outputs:'全流程统筹 / 分歧裁决 / 最终交付'
+};
+
+const EMPLOYEES = [
+  {id:'kehu', alias:'小客', name:'客户经理', emoji:'👩‍💼', color:'#C2603A',
+   duty:'把客户需求翻译成任务、排优先级和排期、出周报月报结案。',
+   outputs:'《客户接入档案》《首月排期表》', task:'核对《客户接入档案》，等你拍板定价/排期', status:'busy', progress:80},
+  {id:'celue', alias:'小策', name:'策略总监', emoji:'🧭', color:'#4F6F8F',
+   duty:'按客户出账号定位、内容策略、选题池和内容日历。',
+   outputs:'《账号定位与首月选题池》', task:'维护首月选题池（12 篇 + 4 储备）', status:'busy', progress:90},
+  {id:'wenan', alias:'小文', name:'文案编辑', emoji:'✍️', color:'#7A5EA8',
+   duty:'标题、正文、话题标签、口播稿。',
+   outputs:'《首篇样稿包 · 文案》', task:'01 首篇文案已交，等你定标题', status:'wait', progress:70},
+  {id:'shijue', alias:'小图', name:'视觉设计', emoji:'🎨', color:'#B4762F',
+   duty:'封面图、配图、图文排版。',
+   outputs:'《封面图》《内页图》', task:'封面图 + 内页图已出（3:4）', status:'done', progress:100},
+  {id:'shipin', alias:'小影', name:'视频编导', emoji:'🎬', color:'#3B8478',
+   duty:'短视频脚本、分镜、成片。',
+   outputs:'《30s 视频分镜脚本》', task:'30s 分镜已写，等样衣到位再拍', status:'wait', progress:20},
+  {id:'hegui', alias:'小审', name:'合规审核', emoji:'🛡️', color:'#8A4B4B',
+   duty:'违禁词、广告法、平台规则把关，一票否决。',
+   outputs:'《合规审核单》', task:'审核完成，等你确认「不粘毛」口径', status:'wait', progress:85},
+  {id:'shuju', alias:'小数', name:'数据分析师', emoji:'📊', color:'#2F6E8E',
+   duty:'笔记数据回收、爆款归因、周月复盘。',
+   outputs:'《复盘口径 & KPI 模板》', task:'搭 T+3 / T+7 / T+30 复盘模板', status:'busy', progress:70},
+  {id:'zengzhang', alias:'小增', name:'增长运营', emoji:'🚀', color:'#B0527C',
+   duty:'达人投放（筛达人、写 Brief）+ 评论区 / 私信互动。',
+   outputs:'《KOC 名单 & 投流计划》', task:'筛 3 位 KOC 名单，排投流计划', status:'busy', progress:50}
+];
+
+const DECISIONS = [
+  {id:'d1', tag:'标题定稿', from:'文案编辑 小文',
+   title:'编号 01 首篇笔记用哪个标题？',
+   desc:'封面和正文已经过审，就差标题。A 是原推；B / C 作为 A/B 测备选。',
+   options:[
+     {v:'A', label:'A · 户外人做睡衣，先解决「穿出门」'},
+     {v:'B', label:'B · 取快递不用换衣服的冬天，有多爽'},
+     {v:'C', label:'C · 做冲锋衣的品牌，开始做睡衣了'}
+   ]},
+  {id:'d2', tag:'合规口径', from:'合规审核 小审',
+   title:'「不粘毛」这句话怎么说？',
+   desc:'没有检测报告，不能做绝对化宣称。合规建议先按第 1 轮协商版发；坚持原话就得等客户补报告。',
+   options:[
+     {v:'A', label:'用协商版：「防静电处理，实测吸附明显更少（个体有差异）」'},
+     {v:'B', label:'不妥协：等客户提供检测报告再发'}
+   ]},
+  {id:'d3', tag:'定价确认', from:'客户经理 小客',
+   title:'试跑假设的 229 元定价，是否按此推进？',
+   desc:'229 元落在行业效率带 158–277 元。先拍一个数，选题和文案才不会返工。',
+   options:[
+     {v:'A', label:'按 229 元推进'},
+     {v:'B', label:'改为 199 元'},
+     {v:'C', label:'改为 259 元'}
+   ]},
+  {id:'d4', tag:'发布节奏', from:'客户经理 小客',
+   title:'首月按「每周 3 篇、图文 : 视频 2 : 1」？',
+   desc:'即首月 12 篇（8 图文 + 4 视频），周一 / 周四 / 周六 20:00 发布。',
+   options:[
+     {v:'A', label:'同意：每周 3 篇'},
+     {v:'B', label:'降一档：每周 2 篇'}
+   ]}
+];
+
+const INITIAL_LOGS = [
+  {t:'09:30', who:'客户经理 小客', text:'接入假想客户「岚屋 LANWU」，建《客户接入档案》：品牌、定价等为假设，公开信息补全 5 项'},
+  {t:'09:50', who:'数据分析师 小数', text:'行业情报补全 v0.1：价格带、人群、内容公式、竞品先例'},
+  {t:'10:20', who:'策略总监 小策', text:'账号定位「会穿出门的睡衣」+ 首月选题池 12 篇 + 4 储备'},
+  {t:'10:40', who:'客户经理 小客', text:'首月排期表完成：4 周 × 每周 3 篇，图文 : 视频 = 2 : 1'},
+  {t:'11:10', who:'文案编辑 小文', text:'编号 01 首篇样稿 v1 提交，标题备了 3 个'},
+  {t:'11:25', who:'视觉设计 小图', text:'封面图 + 内页图完成（3:4）'},
+  {t:'11:40', who:'合规审核 小审', text:'打回 2 处（「第一」「不粘毛」），1 轮协商后改 v2 通过'},
+  {t:'11:55', who:'数据分析师 小数', text:'复盘口径 & KPI 模板完成：T+3 / T+7 / T+30'},
+  {t:'14:00', who:'总经理 豆包', text:'7/8 步完成，4 项待老大拍板 → 拍板后进第 8 步「发布」'}
+];
+
+const KEY = 'xlx-office-v1';
+
+/* ===== 状态 ===== */
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && s.decisions && s.logs) return s;
+    }
+  }catch(e){}
+  return { decisions:{}, logs: INITIAL_LOGS.map(x=>({...x})), unlocked:false };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function nowHHMM(){
+  const d = new Date();
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+function addLog(who, text){
+  state.logs.unshift({t:nowHHMM(), who, text});
+  if(state.logs.length > 40) state.logs.length = 40;
+}
+
+/* ===== 员工状态 ===== */
+function viewOf(e){
+  const D = state.decisions;
+  if(e.id === 'wenan'){
+    if(D.d1){
+      const t = {A:'户外人做睡衣，先解决「穿出门」', B:'取快递不用换衣服的冬天，有多爽', C:'做冲锋衣的品牌，开始做睡衣了'}[D.d1];
+      return {task:'标题已定稿：《' + t + '》', status:'done', progress:100};
+    }
+    return {task:e.task, status:'wait', progress:e.progress};
+  }
+  if(e.id === 'hegui'){
+    if(D.d2) return {task:'合规口径已确认，发布稿锁定', status:'done', progress:100};
+    return {task:e.task, status:'wait', progress:e.progress};
+  }
+  if(e.id === 'kehu'){
+    if(D.d3 && D.d4) return {task:'定价与排期已定，整理发布物料', status:'done', progress:100};
+    return {task:e.task, status:'busy', progress:e.progress};
+  }
+  return {task:e.task, status:e.status, progress:e.progress};
+}
+function gmView(){
+  if(state.unlocked) return {task:'4 项拍板完成，盯第 8 步「发布」', status:'busy', progress:95};
+  return {task:'统筹全局：7/8 步完成，4 项等老大拍板', status:'busy', progress:88};
+}
+function pendingList(){
+  return DECISIONS.filter(d=>!state.decisions[d.id]);
+}
+
+/* ===== 渲染 ===== */
+function renderAll(){
+  const pending = pendingList().length;
+  const stepsDone = state.unlocked ? 8 : 7;
+  document.getElementById('statSteps').textContent = stepsDone + '/8';
+  document.getElementById('statPending').textContent = pending;
+  const pb = document.getElementById('pendingBadge');
+  pb.textContent = pending;
+  pb.className = 'badge' + (pending === 0 ? ' zero' : '');
+  renderPipeline();
+  renderOffice();
+  renderDecisions();
+  renderLogs();
+  document.getElementById('unlockNote').className = 'unlock-note' + (state.unlocked ? ' show' : '');
+}
+
+function renderPipeline(){
+  document.getElementById('pipeline').innerHTML = STEPS.map((s, i)=>{
+    let st = i < 7 ? 'done' : 'todo';
+    if(i === 7 && state.unlocked) st = 'doing';
+    const mark = st === 'done' ? '✓' : s.n;
+    return '<div class="step ' + st + '"><div class="dot">' + mark + '</div><div class="nm">' + s.nm + '</div><div class="ow">' + s.ow + '</div></div>';
+  }).join('');
+}
+
+function renderOffice(){
+  const gv = gmView();
+  document.getElementById('gmDesk').innerHTML =
+    '<div class="avatar bob" style="--c:' + GM.color + '">' + GM.emoji + '</div>' +
+    '<div class="gm-info"><div class="gm-role">总经理 · 豆包</div><div class="gm-task">' + gv.task + '</div></div>' +
+    '<div class="gm-tag">掌舵中</div>';
+
+  document.getElementById('desks').innerHTML = EMPLOYEES.map(e=>{
+    const v = viewOf(e);
+    const st = STATUS[v.status];
+    return '<button class="desk" onclick="openEmp(\'' + e.id + '\')">' +
+      '<div class="desk-top">' +
+        '<span class="avatar ' + (v.status === 'busy' ? 'bob' : '') + '" style="--c:' + e.color + '">' + e.emoji +
+        '<i class="dot" style="background:' + st.c + '"></i></span>' +
+        '<span class="who"><b>' + e.alias + '</b><em>' + e.name + '</em>' +
+        '<span class="statusline" style="color:' + st.c + '">● ' + st.t + '</span></span>' +
+      '</div>' +
+      '<div class="bubble">' + v.task + '</div>' +
+      '<div class="prog"><i style="width:' + v.progress + '%"></i></div>' +
+    '</button>';
+  }).join('');
+}
+
+function renderDecisions(){
+  document.getElementById('decisionList').innerHTML = DECISIONS.map(d=>{
+    const picked = state.decisions[d.id];
+    if(picked){
+      const opt = d.options.find(o=>o.v === picked);
+      return '<div class="dcard done">' +
+        '<div class="dhead"><span class="tag">' + d.tag + '</span><span class="from">' + d.from + '</span><span class="picked">✓ 已拍板</span></div>' +
+        '<h3>' + d.title + '</h3>' +
+        '<div class="choice">' + opt.label + '</div>' +
+        '<button class="relink" onclick="reselect(\'' + d.id + '\')">重选</button>' +
+      '</div>';
+    }
+    return '<div class="dcard">' +
+      '<div class="dhead"><span class="tag">' + d.tag + '</span><span class="from">' + d.from + '</span></div>' +
+      '<h3>' + d.title + '</h3>' +
+      '<p>' + d.desc + '</p>' +
+      '<div class="opts">' + d.options.map(o =>
+        '<button onclick="decide(\'' + d.id + '\',\'' + o.v + '\')">' + o.label + '</button>'
+      ).join('') + '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderLogs(){
+  document.getElementById('logList').innerHTML = state.logs.map(l =>
+    '<div class="logitem"><span class="t">' + l.t + '</span><span class="who">' + l.who + '</span><span class="tx">' + l.text + '</span></div>'
+  ).join('');
+}
+
+/* ===== 交互 ===== */
+function decide(id, opt){
+  const d = DECISIONS.find(x=>x.id === id);
+  const o = d.options.find(x=>x.v === opt);
+  state.decisions[id] = opt;
+  addLog('总经理 豆包', '老大拍板「' + d.tag + '」→ ' + o.label);
+  afterChange();
+  save();
+  renderAll();
+}
+
+function reselect(id){
+  const d = DECISIONS.find(x=>x.id === id);
+  delete state.decisions[id];
+  state.unlocked = false;
+  addLog('总经理 豆包', '「' + d.tag + '」被重新打开，等你再拍一次');
+  save();
+  renderAll();
+}
+
+function afterChange(){
+  const all = DECISIONS.every(d=>state.decisions[d.id]);
+  if(all && !state.unlocked){
+    state.unlocked = true;
+    addLog('总经理 豆包', '4 项拍板完成 → 第 8 步「发布」启动：客户经理整理发布物料');
+  }
+  if(!all){
+    state.unlocked = false;
+  }
+}
+
+function openEmp(id){
+  let e = null, v = null;
+  if(id === 'gm'){
+    e = GM; v = gmView();
+  }else{
+    e = EMPLOYEES.find(x=>x.id === id);
+    if(!e) return;
+    v = viewOf(e);
+  }
+  const st = STATUS[v.status];
+  document.getElementById('modalBody').innerHTML =
+    '<div class="mhead">' +
+      '<div class="avatar big" style="--c:' + e.color + '">' + e.emoji + '</div>' +
+      '<div><h3>' + e.alias + ' · ' + e.name + '</h3>' +
+      '<div class="mstat" style="color:' + st.c + '">● ' + st.t + '</div></div>' +
+    '</div>' +
+    '<div class="mblock"><b>岗位职责</b><p>' + e.duty + '</p></div>' +
+    '<div class="mblock"><b>现在在干嘛</b><p>' + v.task + '</p></div>' +
+    '<div class="mblock"><b>进度</b><div class="prog big"><i style="width:' + v.progress + '%"></i></div><p class="muted">' + v.progress + '%</p></div>' +
+    '<div class="mblock"><b>主要产出</b><p>' + e.outputs + '</p></div>';
+  document.getElementById('modalBackdrop').classList.add('show');
+}
+
+function closeModal(){
+  document.getElementById('modalBackdrop').classList.remove('show');
+}
+
+function resetAll(){
+  if(!confirm('重置演示：清空所有拍板记录，回到初始状态？')) return;
+  try{ localStorage.removeItem(KEY); }catch(e){}
+  state = { decisions:{}, logs: INITIAL_LOGS.map(x=>({...x})), unlocked:false };
+  renderAll();
+}
+
+document.getElementById('resetBtn').addEventListener('click', resetAll);
+document.addEventListener('keydown', function(ev){
+  if(ev.key === 'Escape') closeModal();
+});
+
+renderAll();
+</script>
+</body>
+</html>
